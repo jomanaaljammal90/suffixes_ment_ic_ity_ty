@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌸 Suffix Princess — Grade 4 (ity, ty, ment, ic)</title>
+<style>
+  :root{
+    --pink:#ff6fb7;
+    --lav:#b388ff;
+    --bg:#fff6fb;
+    --ink:#2d2a32;
+    --card:#ffffff;
+    --good:#00c853;
+    --bad:#ff1744;
+    --shadow: 0 12px 35px rgba(179,136,255,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 800px at 80% -10%, #f0e8ff, transparent),
+      radial-gradient(800px 600px at 0% 100%, #ffe7f3, transparent),
+      var(--bg);
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:14px 16px; position:sticky; top:0; z-index:5;
+    background: linear-gradient(90deg, var(--lav), var(--pink));
+    color:#fff; box-shadow: var(--shadow);
+  }
+  header h1{margin:0; font-size: clamp(18px, 3.8vw, 28px)}
+  .sub{opacity:.95; font-size:12px}
+  .controls .pill{
+    border:none; padding:10px 14px; border-radius:999px; cursor:pointer;
+    background:#ffe3f2; color:#7a2b59; font-weight:700; box-shadow:none; border:1px solid #ffd0ea;
+  }
+  .wrap{max-width:1100px; margin:24px auto 40px; padding:0 16px; display:grid; grid-template-columns: 1.15fr .85fr; gap:16px}
+  @media (max-width: 900px){ .wrap{grid-template-columns:1fr} }
+  .card{
+    background:var(--card); border-radius:18px; padding:16px; box-shadow: var(--shadow);
+  }
+  .center{text-align:center}
+  .status{display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap}
+  .badge{padding:6px 10px; border-radius:999px; background:#f5ecff; color:#5a3ab8; border:1px solid #e5defe; font-weight:700}
+  .lives{font-size:22px}
+  .score{font-weight:900; color:#5a3ab8}
+  .prompt{font-weight:800; color:#6b3fb4; text-align:center; margin-top:4px}
+  .questionBox{
+    display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; margin:10px 0;
+  }
+  .bigWord{
+    font-size: clamp(22px, 6vw, 46px); font-weight:900; letter-spacing:1px;
+    background: linear-gradient(180deg, #5a3ab8, #c2185b);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .caption{font-size:14px; color:#7a4ca6; margin-top:6px}
+  .choices{display:grid; grid-template-columns: repeat(2,minmax(160px,1fr)); gap:12px; margin-top:10px}
+  @media (max-width: 560px){ .choices{grid-template-columns:1fr} }
+  .choice{
+    padding:12px 14px; border-radius:14px; border:1px solid #efdefc; background:#fff; cursor:pointer;
+    font-weight:800; color:#5a3ab8; transition:.15s transform, .2s box-shadow;
+    box-shadow: 0 6px 18px rgba(100,40,200,.08);
+  }
+  .choice:hover{ transform: translateY(-2px); box-shadow: 0 8px 22px rgba(100,40,200,.12) }
+  .choice.good{background:#e9fff5; border-color:#c9f7e1; color:#057a3a}
+  .choice.bad{background:#ffeeee; border-color:#ffd0d0; color:#a3122a}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center}
+  .pill{
+    border:none; padding:10px 14px; border-radius:999px; cursor:pointer;
+    background:linear-gradient(90deg, var(--lav), var(--pink)); color:white; font-weight:800; letter-spacing:.2px;
+    box-shadow: 0 6px 18px rgba(179,136,255,.32);
+  }
+  .ghost{background:#f4eeff; color:#5a3ab8; box-shadow:none; border:1px solid #e1d8ff}
+  .hint{font-size:14px; padding:8px 10px; background:#f8f4ff; border-radius:10px; border:1px dashed #e5defe; color:#5a3ab8; display:none; max-width:760px; margin:8px auto 0}
+  .toast{position: fixed; left:50%; transform:translateX(-50%); bottom:20px; background:#2d2a32; color:white; padding:10px 14px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,.25); z-index:50; display:none}
+  canvas#confetti{position: fixed; inset:0; pointer-events:none; z-index:3}
+  .gameover{display:none; text-align:center}
+  .gameover h2{font-size: clamp(22px, 5vw, 36px); color:#a62b6a}
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <header>
+    <div>
+      <h1>🌸 Suffix Princess</h1>
+      <div class="sub">Review: <b>-ity</b>, <b>-ty</b>, <b>-ment</b>, <b>-ic</b> — meanings & words</div>
+    </div>
+    <div class="controls">
+      <button class="pill ghost" id="musicToggle">Play Music</button>
+      <button class="pill ghost" id="helpBtn">How to play</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="center">
+        <div class="status">
+          <span class="badge">Score: <span class="score" id="score">0</span></span>
+          <span class="badge">Lives: <span class="lives" id="lives">💖💖💖</span></span>
+        </div>
+
+        <div class="prompt" id="promptText">Pick the correct suffix or meaning.</div>
+
+        <div class="questionBox">
+          <div class="bigWord" id="bigWord">—</div>
+          <div class="caption" id="caption">—</div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="row" style="margin-top:8px">
+          <button class="pill" id="newQ">🎀 New</button>
+          <button class="pill ghost" id="hintBtn">Hint</button>
+        </div>
+
+        <div class="hint" id="hintBox"></div>
+      </div>
+    </section>
+
+    <section class="card gameover" id="gameover">
+      <h2>💔 Game Over 💔</h2>
+      <p>Your final score: <b id="finalScore">0</b></p>
+      <button class="pill" id="restart">Play Again</button>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">Visual Aid: Suffix Cheat‑Sheet</h3>
+      <ul style="margin:0; padding-left:18px; line-height:1.7">
+        <li><b>-ment</b> — <i>the act, process, or result</i> (enjoy<strong>ment</strong>, move<strong>ment</strong>).</li>
+        <li><b>-ic</b> — <i>relating to; like</i> (artist<strong>ic</strong>, histor<strong>ic</strong>).</li>
+        <li><b>-ity</b> — <i>state or quality</i> (pur<strong>ity</strong>, activ<strong>ity</strong>).</li>
+        <li><b>-ty</b> — <i>state or quality</i>, usually after words like safe → safe<strong>ty</strong>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Nice!</div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  function showToast(msg){
+    const t = $("#toast"); t.textContent = msg; t.style.display = "block";
+    clearTimeout(t._to); t._to = setTimeout(()=> t.style.display = "none", 1200);
+  }
+
+  // AUDIO
+  let musicOn=false, actx=null, master=null, musicTimer=null, beat=0;
+  function ensureAudio(){
+    if(actx) return;
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = 0.8; master.connect(actx.destination);
+  }
+  function beep(freq=880, dur=0.15, type="sine", vol=0.3){
+    if(!actx) return;
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(master);
+    o.start(); o.stop(actx.currentTime + dur);
+  }
+  function slide(f1,f2,dur=0.35,type="triangle",vol=0.25){
+    if(!actx) return;
+    const o=actx.createOscillator(), g=actx.createGain(); g.gain.value=vol;
+    o.type=type; o.frequency.setValueAtTime(f1, actx.currentTime);
+    o.frequency.linearRampToValueAtTime(f2, actx.currentTime + dur);
+    o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime + dur + 0.01);
+  }
+  function good(){ slide(440,880,0.25,"sawtooth",0.25); beep(1320,0.08,"square",0.2); }
+  function bad(){ slide(200,80,0.35,"sawtooth",0.35); }
+  function startMusic(){
+    ensureAudio(); if(musicOn) return; musicOn=true; $("#musicToggle").textContent="Pause Music";
+    const notes=[392,494,587,659];
+    musicTimer=setInterval(()=>{
+      if(!musicOn) return;
+      if(beat % 4 === 0) kick(); else if(beat % 2 === 0) snare();
+      const f = notes[beat % notes.length]; slide(f,f*1.03,0.18,"triangle",0.08); beat++;
+    }, 400);
+  }
+  function stopMusic(){ musicOn=false; $("#musicToggle").textContent = "Play Music"; clearInterval(musicTimer); }
+  function toggleMusic(){ ensureAudio(); (musicOn?stopMusic:startMusic)(); }
+  function kick(){
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(130, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(40, actx.currentTime + 0.25);
+    g.gain.setValueAtTime(0.6, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.25);
+    o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime + .26);
+  }
+  function snare(){
+    const len = actx.sampleRate * 0.08;
+    const buf = actx.createBuffer(1, len, actx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<len;i++) data[i] = Math.random()*2-1;
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const g = actx.createGain(); g.gain.value = 0.25;
+    const hp = actx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value = 2000;
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(); src.stop(actx.currentTime + 0.08);
+  }
+
+  // Confetti
+  const cf = document.getElementById('confetti');
+  const cx = cf.getContext('2d'); let bits=[];
+  function blast(){
+    const W = cf.width = innerWidth, H = cf.height = innerHeight;
+    bits = Array.from({length: 130}, () => ({
+      x: Math.random()*W, y: -10, vy: 2 + Math.random()*3, vx: (Math.random()-.5)*2,
+      size: 5+Math.random()*7, rot: Math.random()*Math.PI, vr: (Math.random()-.5)*0.2,
+      hue: 300 + Math.random()*60
+    }));
+    let t=0; (function loop(){
+      cx.clearRect(0,0,W,H);
+      bits.forEach(b=>{
+        b.x+=b.vx; b.y+=b.vy; b.rot+=b.vr; b.vy+=0.02;
+        cx.save(); cx.translate(b.x,b.y); cx.rotate(b.rot);
+        cx.fillStyle = `hsl(${b.hue},90%,70%)`;
+        cx.fillRect(-b.size/2,-b.size/2,b.size,b.size/2);
+        cx.restore();
+      });
+      t++; if(t<180) requestAnimationFrame(loop);
+    })();
+  }
+
+  // Question bank
+  const BANK = [
+    {type:"suffix", prompt:"Choose the correct suffix to make a noun meaning 'state/quality':", base:"pure___", correct:"-ity", choices:["-ity","-ty","-ment","-ic"], hint:"purity = state of being pure"},
+    {type:"suffix", prompt:"Choose the correct suffix to make a noun meaning 'state/quality':", base:"safe___", correct:"-ty", choices:["-ty","-ity","-ment","-ic"], hint:"safety = state of being safe"},
+    {type:"suffix", prompt:"Make a noun for 'the act or result' of moving:", base:"move___", correct:"-ment", choices:["-ment","-ity","-ty","-ic"], hint:"movement"},
+    {type:"suffix", prompt:"Make an adjective that means 'relating to art':", base:"artist___", correct:"-ic", choices:["-ic","-ity","-ty","-ment"], hint:"artistic"},
+    {type:"suffix", prompt:"Make a noun for 'state/quality' from active:", base:"activ___", correct:"-ity", choices:["-ity","-ty","-ment","-ic"], hint:"activity"},
+    {type:"suffix", prompt:"Make a noun for 'the act or result' of enjoy:", base:"enjoy___", correct:"-ment", choices:["-ment","-ty","-ic","-ity"], hint:"enjoyment"},
+    {type:"suffix", prompt:"Make an adjective that means 'relating to history':", base:"histor___", correct:"-ic", choices:["-ic","-ment","-ty","-ity"], hint:"historic"},
+    {type:"def", prompt:"What does the suffix <b>-ment</b> mean?", base:"", correct:"the act, process, or result", choices:["the act, process, or result","relating to; like","state or quality","a place or time"], hint:"movement, payment, enjoyment"},
+    {type:"def", prompt:"What does the suffix <b>-ic</b> mean?", base:"", correct:"relating to; like", choices:["relating to; like","state or quality","the act, process, or result","small or little"], hint:"artistic, historic"},
+    {type:"def", prompt:"What does the suffix <b>-ity</b> mean?", base:"", correct:"state or quality", choices:["state or quality","relating to; like","the act, process, or result","more than"], hint:"purity, activity"},
+    {type:"def", prompt:"What does the suffix <b>-ty</b> often show?", base:"", correct:"state or quality", choices:["state or quality","relating to; like","the act, process, or result","color or shape"], hint:"safety, royalty"}
+  ];
+
+  let score=0, lives=3, current=null;
+
+  function pickQuestion(){
+    const idx = Math.floor(Math.random()*BANK.length);
+    return JSON.parse(JSON.stringify(BANK[idx]));
+  }
+
+  function buildChoices(item){
+    const set = new Set([item.correct, ...(item.choices||[])]);
+    if(item.type==="def"){
+      const defs = ["state or quality","relating to; like","the act, process, or result","a place or time","small or little","more than","color or shape"];
+      while(set.size<4){ set.add(defs[Math.floor(Math.random()*defs.length)]); }
+    }
+    if(item.type==="suffix"){
+      const suff = ["-ity","-ty","-ment","-ic"];
+      while(set.size<4){ set.add(suff[Math.floor(Math.random()*suff.length)]); }
+    }
+    const arr = Array.from(set);
+    return arr.slice(0,4).sort(()=>Math.random()-0.5);
+  }
+
+  function newQuestion(){
+    $("#hintBox").style.display="none";
+    current = pickQuestion();
+    $("#promptText").innerHTML = current.prompt;
+    $("#bigWord").textContent = current.base ? current.base : "—";
+    $("#caption").textContent = current.type==="suffix" ? "Pick the suffix that fits" : "Pick the correct meaning";
+    const opts = buildChoices(current);
+    const box = $("#choices"); box.innerHTML="";
+    opts.forEach(text=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=text;
+      b.onclick=()=>check(text);
+      box.appendChild(b);
+    });
+  }
+
+  function check(sel){
+    ensureAudio();
+    const buttons=document.querySelectorAll(".choice");
+    buttons.forEach(btn=>{
+      btn.disabled=true;
+      if(btn.textContent===current.correct) btn.classList.add("good");
+      else if(btn.textContent===sel) btn.classList.add("bad");
+    });
+    if(sel===current.correct){
+      score++; $("#score").textContent=score;
+      showToast("Correct! ✨"); good(); blast(); setTimeout(newQuestion, 900);
+    } else {
+      lives--; $("#lives").textContent="💖".repeat(lives);
+      showToast("Try another! ❌"); bad();
+      if(lives<=0) gameOver();
+      else setTimeout(()=>{ buttons.forEach(btn=> btn.disabled=false); }, 300);
+    }
+  }
+
+  function gameOver(){
+    stopMusic();
+    $("#finalScore").textContent = score;
+    $("#gameover").style.display="block";
+    showToast("Game over!");
+  }
+
+  function showHint(){
+    const text = current.hint || "Think about the meaning the suffix adds.";
+    const box=$("#hintBox"); box.textContent=text; box.style.display="block";
+    beep(740,0.12,"triangle",0.18);
+  }
+
+  $("#newQ").addEventListener("click", ()=>{ ensureAudio(); document.getElementById("gameover").style.display="none"; newQuestion(); });
+  $("#hintBtn").addEventListener("click", ()=>{ ensureAudio(); showHint(); });
+  $("#restart").addEventListener("click", ()=>{
+    ensureAudio(); score=0; lives=3;
+    $("#score").textContent=score; $("#lives").textContent="💖💖💖";
+    $("#gameover").style.display="none"; startMusic(); newQuestion();
+  });
+  $("#helpBtn").addEventListener("click", ()=>{
+    alert(`How to play:
+• Some questions ask you to CHOOSE THE SUFFIX to complete a word.
+• Others ask for the MEANING of a suffix.
+• Correct = +1 point. Wrong = lose a heart. Lose 3 hearts → Game Over.
+• Use Hint for a clue. Toggle music with the button.`);
+  });
+  $("#musicToggle").addEventListener("click", ()=> toggleMusic());
+
+  newQuestion();
+</script>
+</body>
+</html>
